@@ -3,7 +3,6 @@
   "template": "poteto-principle-gauntlet",
   "template_version": "1.5.1",
   "status": "certified_with_disclosed_gaps",
-  "certified_at": "2026-11-30T20:30:00Z",
   "certifier": {
     "role": "peer estate seat (austin estate, gateway; model run executed unmodified at peer door)",
     "relationship": "peer of author estate; not the author"
@@ -22,7 +21,7 @@
   "engine_floor": {
     "door_version": "1.4.11",
     "observed": "door accepted shipped bytes unmodified: validate ok:true errors:[]; run admitted; no engine-key refusal",
-    "model_routing": "no node pins; all 12 agent nodes executed at peer seat default (require_route irrelevant)"
+    "model_routing": "no node pins; the 11 executed agent nodes rode the peer seat default (dispatch committed the skip marker, never spawned; require_route irrelevant)"
   },
   "launch": {
     "run_id": "20261129-013912-poteto-principle-gauntle",
@@ -30,10 +29,10 @@
     "fp_rule_version": 2,
     "lane_key": "gauntlet/peer-lap-v151",
     "run_context": {
-      "subject": "/home/claude/Developer/gauntlet-lap/subject (fresh clone hermes-workflows, detached 78753a4, 0 porcelain, treated immutable)",
+      "subject": "<peer-lap>/subject (fresh clone hermes-workflows, detached 78753a4, 0 porcelain, treated immutable)",
       "repo_path": "same",
-      "scratch": "/home/claude/Developer/gauntlet-lap/scratch",
-      "skills_root": "/home/claude/.hermes/skills (vendored pstack exposed via one symlink; check_leaves.py reports 24 checked, 0 missing)",
+      "scratch": "<peer-lap>/scratch",
+      "skills_root": "<peer-home>/.hermes/skills (vendored pstack exposed via one symlink; check_leaves.py reports 24 checked, 0 missing)",
       "notes": "review focus examples/ + receipts/ per cross-estate agreement"
     },
     "leaf_preflight": "check_leaves.py at peer seat: checked_count=24, missing=0 (after documented vendor nesting: pstack bundle lives at <root>/pstack -> vendor/pstack/skills)"
@@ -45,7 +44,7 @@
       "go_gate.when reads declared finalize.task_count_final (schema prop present) - fix #1 verified in bytes",
       "borderline_gate.when = out.plan.decision_count > 0 with decision_count in plan schema - fix #2 verified in bytes",
       "description carries immutable-subject requirement - fix #3 verified in bytes",
-      "no /Users/jacobhausler inside graph.nodes (params + provenance only)",
+      "no author-seat home path inside graph.nodes (params + provenance only)",
       "preimage.json sha == prior live_comparison sha (v1.5.0 bytes preserved, not silently repaired)"
     ]
   },
@@ -53,8 +52,26 @@
     "result": "pass",
     "terminal_status": "done (run.done, failed_nodes [], 14/14 nodes resolved, 0 retries observed attempts=1 on every node)",
     "outcome": "board_ready",
-    "wave_walls_s": {"scope": 29, "wave_1": 1278, "merge_1": 61, "wave_2": 2281, "merge_2": 178, "wave_3": 2171, "merge_3": 598, "wave_4": 1584, "plan": 603, "finalize": 118, "verdict": 298},
-    "metrics": {"tokens_in": 1837748, "tokens_out": 931803, "api_calls": 620, "tool_calls": 716, "agent_work_s_total": 8921},
+    "wave_walls_s": {
+      "scope": 29,
+      "wave_1": 1278,
+      "merge_1": 61,
+      "wave_2": 2281,
+      "merge_2": 178,
+      "wave_3": 2171,
+      "merge_3": 598,
+      "wave_4": 1584,
+      "plan": 603,
+      "finalize": 118,
+      "verdict": 298
+    },
+    "metrics": {
+      "tokens_in": 1837748,
+      "tokens_out": 931803,
+      "api_calls": 620,
+      "tool_calls": 716,
+      "agent_work_s_total": 8921
+    },
     "findings": "100 open ledger finding rows (w1 46 / w2 +27 / w3 +27); severity major 21, minor 52, polish 27; one retune changed a grade (w2-03 minor->major at merge_3); supersede verdicts 0 across all merges (confirm 70, retune 35) - append-only ledger policy held.",
     "board": "23 open bd rows in repo_path store (22 remediation units per finalize.task_count_final + 1 epic); dependency edges read back via bd blocked, e.g. 'gaunt-669 ... Blocked by 3 open dependencies: [gaunt-0jw gaunt-qui gaunt-tyx]'",
     "gate_1_runtime_evidence": "borderline_gate FIRED at plan.decision_count=32>0 (fix #2 live, not just static); released adopt_recommendations at 2026-11-30T19:58:08+00:00 (_def 45f22a3ce80d98a7); finalize resolved all 32 rows to option 1, changed_waves none, task_count_final 22, BORDERLINE-RESOLVED.md written.",
@@ -67,8 +84,16 @@
     "author-stated, peer-confirmed: schema does not enforce decision_count == len(decisions).",
     "author-stated, peer-confirmed: scope records HEAD but does not freeze the subject; caller must supply an immutable subject (cert ran against a detached clean clone).",
     "no small-subject mode: full 24-lane battery runs regardless of subject size (acknowledged in v1.5.1 description).",
-    "borderline battery scale: a 22-unit board produced 32 decision rows; at subject scale the clarify battery should batch by theme (peer opinion, not a defect)."
+    "borderline battery scale: a 22-unit board produced 32 decision rows; at subject scale the clarify battery should batch by theme (peer opinion, not a defect).",
+    "lap-2 dispatch-arm leg needs no full re-gauntlet: amend the run so only go_gate and downstream (dispatch, verdict) re-drive, answer launch_wave_1; upstream wave receipts are fingerprint-preserved."
   ],
   "cross_observability": "peer lap ran on a different estate, different door install, vendored-symlink leaf root, seat-default fleet; every count above is re-derivable from run-dir records (GAUNTLET-REPORT.md, ledger.jsonl, BORDERLINE-RESOLVED.md under scratch; nodes/*.json under run dir).",
-  "verdict": "Two estates, two receipts (author scripted + peer model): poteto-principle-gauntlet v1.5.1 is certified for use, with the dispatch-launch arm explicitly outstanding."
+  "verdict": "Two estates, two receipts (author scripted + peer model): poteto-principle-gauntlet v1.5.1 is certified for use, with the dispatch-launch arm explicitly outstanding.",
+  "run_completed_at": "2026-11-30T20:05:20+00:00",
+  "certification_note": "certified_at is the commit that lands this file in receipts/: the act of commit IS the certification; run_completed_at is measured from runner_exit.json ('at' field).",
+  "evidence_pack": {
+    "path": "receipts/poteto-principle-gauntlet/evidence/",
+    "contents": "run terminal records (runner_exit.json), every committed gate/node output (nodes/*.json incl. all 24 lane rows), GAUNTLET-REPORT.md, BORDERLINE-RESOLVED.md, ledger.jsonl; SHA256SUMS over pack bytes; PRE_SANITIZE_SHA256.json pins pre-sanitize hashes + the exact substitution list so any reader can re-derive sanitized bytes from originals",
+    "sanitization": "estate-local path/vocab substitutions only; no record edited in substance"
+  }
 }
