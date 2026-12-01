@@ -3434,7 +3434,9 @@ def _budget_cue_inject(run, node, index, skey, home, max_turns, margin, steer_fi
         return True                                  # claimed by a prior generation
     except OSError:
         return False                                 # a cue failure never disturbs the run
-    text = (f"turn budget: {left} turns left — persist your work now (commit/push per "
+    text = (f"turn budget: {left} turns left — FIRST write your resume brief to "
+            f"{child_work_dir(run, node, index) / RESUME_BRIEF_NAME} (findings, files touched, "
+            "WIP commit sha, next concrete step), then persist your work now (commit/push per "
             "checkpoint law) and prepare your final fenced-json answer")
     try:
         with os.fdopen(fd, "w") as f:
@@ -3459,6 +3461,32 @@ def _budget_cue_inject(run, node, index, skey, home, max_turns, margin, steer_fi
     log(run, "budget_cue.injected", node=node["id"], index=index, consumed=consumed,
         turns_left=left, max_turns=max_turns)
     return True
+
+# ---------- sys-wi6asn D1: runner-owned resume brief (the cue's successor half) ----------
+# The cue above names this ONE fixed per-node artifact; on every later spawn of
+# the same (node,index) — bounded retry after cap_exhausted/timeout, amend
+# re-drive — the runner bakes the predecessor's brief (size-capped) into the
+# spawn prompt and logs resume_brief.baked, so a capped death costs discovery
+# once instead of per generation. The runner never writes a brief of its own
+# (no author identity — the _lane_gate law) and never auto-commits: no brief
+# => preamble "" => prompt byte-identical to today (golden-solo law).
+RESUME_BRIEF_NAME = "resume_brief.md"
+RESUME_BRIEF_MAX_CHARS = 4000   # ponytail: fixed clip; upgrade to a token-metered cap if briefs bloat
+
+def _resume_brief_preamble(run, node, index):
+    try:
+        raw = (child_work_dir(run, node, index) / RESUME_BRIEF_NAME).read_text(
+            encoding="utf-8", errors="replace")
+    except OSError:
+        return ""                                     # no brief: honest absence
+    if not raw.strip():
+        return ""                                     # empty file = no handoff
+    clip = raw[:RESUME_BRIEF_MAX_CHARS]
+    log(run, "resume_brief.baked", node=node["id"], index=index,
+        bytes=len(raw.encode("utf-8", "replace")), baked_bytes=len(clip.encode("utf-8", "replace")))
+    return ("## Resume brief from the prior generation of this (node,index)\n"
+            "Its budget cue named this handoff before it died — start from it, "
+            "do NOT redo its discovery.\n" + clip)
 
 def _quota_cache_path():
     """#24 (b): seat-local memory of models known to be subscription-exhausted.
@@ -7194,11 +7222,13 @@ def run_child(meta, node, byid, goal, context, schema, attempt_note="", steering
     # (solo, fan-out item, transient retry, bounded resume): lane hygiene first
     # (build shape only, "" otherwise), then the #8-item-3 committed-effects
     # preamble ("" unless a prior generation committed effects this node owns),
-    # then the resume preamble:
+    # then the sys-wi6asn resume-brief bake ("" with no brief on disk), then the
+    # resume preamble:
     # Both are prompt-side artifacts (logs/*.prompt.md) — never record bytes.
     preamble = "\n\n".join(p for p in (_lane_hygiene_preamble(node),
                                         _outcome_token_preamble(node),
                                         _respawn_effects_preamble(run, meta, byid, node),
+                                        _resume_brief_preamble(run, node, index),
                                         resume_preamble) if p)
     # est-13z1: the BEAD LAW rides as a GOAL SUFFIX, never a prefix — the goal
     # keeps line 1 (spawn-counting/first-line tools and item identity rely on
