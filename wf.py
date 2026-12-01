@@ -1289,8 +1289,10 @@ def _wake_append(run, rec):
               file=sys.stderr, flush=True)
 
 def _wake_rev(run):
-    """Durable amendment generation: how many graph.amended events the run's own
-    ledger has recorded. Written by the DOOR before the runner ever sees a new
+    """Durable amendment generation: how many graph.amended and run.redrive
+    events the run's own ledger has recorded (a redrive is a new owner decision:
+    the ping it acks is settled, and any re-failure after it lives at a fresh
+    rev and must ping honestly). Written by the DOOR before the runner ever sees a new
     graph, so it is identical across every respawn of one decision and advances
     exactly when the owner genuinely re-decides the graph — including when an
     amend reverts a gate to a previous definition (A→B→A: the third hold lives
@@ -1304,7 +1306,8 @@ def _wake_rev(run):
                 ev = json.loads(l)
             except Exception:
                 continue
-            if isinstance(ev, dict) and ev.get("event") == "graph.amended":
+            if isinstance(ev, dict) and ev.get("event") in ("graph.amended",
+                                                            "run.redrive"):
                 n += 1
         return n
     except Exception:
