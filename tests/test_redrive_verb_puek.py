@@ -92,7 +92,6 @@ check("U1 unknown run refuses (rc 1, REFUSED, no graph touched)",
 r1 = mkrun("run-targeted", {"a": DONE, "b": FAILED, "c": FAILED})
 disc = wf._wake_identity(r1, "run.failed", None, graph=GRAPH)   # the instance a resume replays
 exp_tid = wf._wake_tid(r1.name, "run.failed", disc)
-before = len((r1 / "wake.jsonl").read_text().splitlines()) if (r1 / "wake.jsonl").is_file() else 0
 p = redrive(r1.name, "b")
 check("R1 targeted redrive exits 0 and names what it cleared",
       p.returncode == 0 and "REDRIVEN" in p.stdout and "b" in p.stdout,
@@ -109,12 +108,15 @@ ev = [json.loads(l) for l in (r1 / "events.jsonl").read_text().splitlines()]
 check("R4 run.redrive is in the ledger",
       any(e.get("event") == "run.redrive" and e.get("nodes") == ["b"] for e in ev))
 # The suppression law IS notify's dedupe: a replayed notify for the acked
-# instance writes zero new rows (returns before any endpoint is read).
+# instance writes no row for it (the committed-failure observer may legitimately
+# land other rows, and the residual {c} failure is a FRESH instance).
 wf.notify(r1, "run.failed", graph=GRAPH)
-after = len((r1 / "wake.jsonl").read_text().splitlines())
+rows2 = [json.loads(l) for l in (r1 / "wake.jsonl").read_text().splitlines()]
 check("R5 replayed run.failed ping over the acked instance writes nothing",
-      after == before + 1,   # only the ack row exists
-      f"before={before} after={after}")
+      sum(1 for x in rows2 if x.get("id") == exp_tid) == 1,   # only the ack row
+      f"rows={[(x.get('event'), x.get('id'), x.get('delivered')) for x in rows2]}")
+check("R5b the residual failure re-pings as a FRESH instance (honest, not suppressed)",
+      any(x.get("event") == "run.failed" and x.get("id") != exp_tid for x in rows2))
 
 # ---- L1 refusals --------------------------------------------------------------
 p = redrive(r1.name, "a")

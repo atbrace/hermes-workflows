@@ -11654,6 +11654,60 @@ def finalize(run, graph, status):
     notify(run, f"run.{status}", graph={"nodes": nodes})
 
 
+# ---------- CLI: redrive (sys-puek13) ----------
+
+def _cmd_redrive(run_id, node_id):
+    """`wf.py redrive <run_id> [node_id]` — the typed resume of a failed run.
+
+    Field law (2026-11-04): a hand-compounded cleanup of a blocked lane died
+    three ways at once — a compound command tripped the nohup guard, a bare
+    `rm` hit the wrong node-record tree, and the replayed WORKFLOW_FAILED ping
+    then cost the owner four reconciliation turns. Resume is daily: ONE argv
+    command, typed scope, no shell.
+
+    Clears the run's COMMITTED failed node records (every one, or exactly the
+    named node) under the resolved runs root. Refusals, all rc=1: unknown run;
+    a target that is not a committed failure (a done record is a fact, not
+    cleanup bait; a cleared node has nothing to redrive); a run with nothing
+    failed. Ping suppression reuses the dedupe law, not a new flag: the
+    CURRENT run.failed wake instance — exactly the discriminant notify()
+    replays at the blocked boundary — is acked into wake.jsonl as delivered,
+    so the replayed failure ping for redriven nodes writes nothing. A failure
+    that re-happens after `wf.py run <run_id>` mints a fresh instance and
+    pings honestly.
+    """
+    run = wfcommon.find_run(run_id)
+    graph = jload(run / "graph.json") or {}
+    if not graph.get("nodes"):
+        print(f"REFUSED {run_id} (unknown run — no graph.json)")
+        return 1
+    byid = {n["id"]: n for n in graph["nodes"] if isinstance(n, dict) and n.get("id")}
+    failed = _wake_resolved_failed(run, graph)   # the wake identity's own read
+    if failed is None:
+        print(f"REFUSED {run.name} (node records unreadable)")
+        return 1
+    if node_id is not None:
+        if node_id not in byid or node_id not in failed:
+            print(f"REFUSED {run.name} (node {node_id} is not a committed failure)")
+            return 1
+        targets = [node_id]
+    else:
+        if not failed:
+            print(f"REFUSED {run.name} (no failed nodes)")
+            return 1
+        targets = failed
+    disc = _wake_identity(run, "run.failed", None, graph=graph)
+    if disc is not None:                        # unreadable facts: silent, never a forged ack
+        _wake_append(run, {"ts": now(), "event": "run.failed", "run_id": run.name,
+                           "id": _wake_tid(run.name, "run.failed", disc),
+                           "delivered": True, "ack": "redrive", "nodes": targets})
+    for nid in targets:
+        (run / "nodes" / f"{nid}.json").unlink(missing_ok=True)
+    log(run, "run.redrive", nodes=targets)
+    print(f"REDRIVEN {run.name} {','.join(targets)}")
+    return 0
+
+
 # ---------- CLI: validate (issue #474) ----------
 
 _DOOR_MOD_NAME = "_hermes_workflows_door_cli"   # private bind, same law as _COMMON_PATH above
@@ -11794,8 +11848,15 @@ if __name__ == "__main__":
     # _cli_validate for the one-pipeline law and the exit-code contract.
     if len(sys.argv) >= 3 and sys.argv[1] == "validate":
         sys.exit(_cli_validate(sys.argv))
+    # sys-puek13: the typed redrive verb — one argv command, refusals loud.
+    # A flag-looking run id is usage noise (`redrive --help`), not a lookup.
+    if len(sys.argv) >= 2 and sys.argv[1] == "redrive":
+        if len(sys.argv) not in (3, 4) or any(a.startswith("-") for a in sys.argv[2:4]):
+            print("usage: wf.py redrive <run_id> [node_id]"); sys.exit(2)
+        sys.exit(_cmd_redrive(sys.argv[2], sys.argv[3] if len(sys.argv) == 4 else None))
     if len(sys.argv) < 3 or sys.argv[1] != "run":
-        print("usage: wf.py run <run_id> | wf.py validate [--json] <graph.json> "
+        print("usage: wf.py run <run_id> | wf.py redrive <run_id> [node_id] "
+              "| wf.py validate [--json] <graph.json> "
               "| wf.py release-lock <run_id>"); sys.exit(2)
     # 5c37b19 guard 2 (belt-and-braces): a runner whose cwd was deleted mid-life dies
     # on the FIRST relative-path/cwd-touching call. HERE is durable — the same dir

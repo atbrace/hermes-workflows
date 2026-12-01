@@ -159,6 +159,21 @@ Three laws keep recovery safe (`wfcommon.py`, pinned by `tests/test_lock_wedge_4
   legacy lease-absent dir refuses automatic healing and needs the explicit operator
   verb. A heal never steals from a live holder and never heals on EACCES.
 
+## Redrive: the typed resume of a failed run (sys-puek13)
+
+`wf.py redrive <run_id> [node_id]` is the ONE-argv resume verb for a blocked
+lane: it clears exactly that run's committed FAILED node records — every one,
+or just the named node — under the resolved runs root, and nothing else. A
+hand-compounded `rm` cleanup in the field hit the wrong record tree and a
+chained command tripped the nohup guard, so resume is typed instead: a done
+record, an unknown run, a non-failed target, and an already-cleared run all
+refuse loudly (rc 1) rather than silently passing. Before clearing, the verb
+ACKS the current `run.failed` wake instance into `wake.jsonl` as delivered, so
+the replayed failure ping for redriven nodes stops costing owner reconciliation
+turns — the existing dedupe law, not a new flag; a failure that re-happens
+after the resume mints a fresh instance and pings honestly. Resume with
+`wf.py run <run_id>`; the ledger records `run.redrive`.
+
 ## Library provenance
 
 `save` stamps provenance on EVERY entry: `{owner, version, source, saved_at, source_digest}` — `owner` defaults to the launcher profile (`save owner:<name>` ≤64 overrides), `version` is the plugin release that wrote the entry and is always present, `source` is the optional (≤512 chars) origin note. This DEFAULT-ON law (#126, owner ruling 2026-10-15) retires the 1.1 RATIFY F5 opt-in: pre-existing entries — bare or carrying the old four-key stamp — keep loading and listing verbatim (golden-solo bytes unchanged; no migration). `library` rows surface `owner`/`source`/`source_digest` when present; `run from:<name>` copies the stamp into run.json as `graph_source`. Provenance is attribution, never permission: no veto, no ACL. `library check:true` adds the drift verb (est-dv8q4): for every echoed row the door recomputes `source_digest` over the entry's own canonical nodes and compares it against the stored stamp, and when `provenance.source` resolves to a readable local graph file, recomputes from that file's nodes too — `check: {checked, ok, drifted:[{id, stored, recomputed, source_digest_match}], unstamped, unresolvable_source}`, with `source_digest_match` null wherever no source-side measurement was possible (no source, or an unresolvable one). A drifted row is a shelf that no longer matches the bytes its author source carries; the check is read-only, never mutates, and the listing response is byte-identical when the flag is absent.
