@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- feat(cli): `wf.py redrive <run_id> [node_id]` — the typed resume verb for a
+  blocked run (sys-puek13). Clears exactly that run's committed FAILED node
+  records (all, or just the named node) under the resolved runs root; refuses
+  rc=1 on an unknown run, a non-failed target, or an already-cleared run.
+  Before clearing it ACKS the current `run.failed` wake instance into
+  `wake.jsonl` as delivered — the existing dedupe law reused — so the replayed
+  failure ping for redriven nodes writes nothing; a re-failure after
+  `wf.py run <run_id>` mints a fresh instance and pings honestly. One argv
+  command: the field incident's compound `rm` cleanup tripped the nohup guard
+  and hit the wrong record tree. New test: tests/test_redrive_verb_puek.py.
+
 ## 1.4.10 — 2026-11-15
 
 Patch release from four merged pull requests since v1.4.9. The lifecycle
