@@ -144,3 +144,19 @@ with tempfile.TemporaryDirectory(prefix="incident-93-") as tmp:
     assert error is None and all("ANSWER_" + n + '"' in prompt for n in
                                  ("resiliency", "mitigate", "triage")), (error, prompt)
     print("PASS converge receives real mitigate and triage ancestor outputs")
+
+# sys-jp2lpl: door 1.4.10 rejects human-gate fields on machine wait-gates —
+# the shipped example must carry none (guidance lives in context), and the
+# parked arm must be present and bounded so the mitigated=false branch has a
+# terminal handoff instead of dying at spawn.
+_byid = {n["id"]: n for n in GRAPH["nodes"]}
+_pk = _byid["recovery-parked"]
+assert _pk["type"] == "gate" and "until_argv" in _pk["wait"], \
+    "parked arm must be a machine wait gate"
+assert 0 < _pk["wait"]["timeout_s"] < GATE["wait"]["timeout_s"], \
+    "parked wait must be bounded below the live probe window"
+for _n in GRAPH["nodes"]:
+    if _n.get("type") == "gate" and "until_argv" in (_n.get("wait") or {}):
+        assert not ({"question", "options"} & set(_n)), \
+            "machine gate %s carries human-gate fields" % _n["id"]
+print("PASS machine wait-gates ship clean and the parked arm is present and bounded")
