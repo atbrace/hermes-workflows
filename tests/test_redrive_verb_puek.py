@@ -152,6 +152,27 @@ check("S1 whole-run redrive clears both committed failures",
 check("S2 the sibling run's records are untouched",
       (r3 / "nodes" / "b.json").exists() and (r3 / "nodes" / "c.json").exists())
 
+# ---- L3 honest re-ping: the IDENTICAL re-failure after redrive ----------------
+# (review_join R5 gap: R5/R5b notify with b already cleared, so the failed set
+# is {c} and can never equal the acked {b,c} discriminant. The case that must
+# ping is the deterministic re-failure of the SAME set after `wf.py run`.)
+r4 = mkrun("run-refail", {"a": DONE, "b": FAILED, "c": FAILED})
+ack_tid = wf._wake_tid(r4.name, "run.failed",
+                       wf._wake_identity(r4, "run.failed", None, graph=GRAPH))
+p = redrive(r4.name)
+check("R6 whole-run redrive of the re-fail fixture clears both committed failures",
+      p.returncode == 0 and not (r4 / "nodes" / "b.json").exists()
+      and not (r4 / "nodes" / "c.json").exists(),
+      f"rc={p.returncode} out={p.stdout!r}")
+for nid in ("b", "c"):                        # the deterministic re-failure
+    wf.save_node(r4, BYID[nid], BYID, dict(FAILED))
+wf.notify(r4, "run.failed", graph=GRAPH)
+rows4 = [json.loads(l) for l in (r4 / "wake.jsonl").read_text().splitlines()]
+check("R7 identical re-failure after redrive mints a FRESH run.failed row (owner is woken)",
+      any(x.get("event") == "run.failed" and x.get("id") != ack_tid
+          and x.get("ack") != "redrive" for x in rows4),
+      f"rows={[(x.get('event'), x.get('id'), x.get('ack')) for x in rows4]} ack_tid={ack_tid}")
+
 shutil.rmtree(HOME, ignore_errors=True)
 print(("" if ok else "FAILURES PRESENT ") + "DONE")
 sys.exit(0 if ok else 1)
