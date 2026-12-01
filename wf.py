@@ -2940,6 +2940,9 @@ LANE_HYGIENE_LINES = (
     "- Reload/apply notes: record ONE sanctioned reload form per deployment, verified live "
     "against that deployment; never present `curl -X POST /-/reload` as an SIGHUP equivalent "
     "— it answers 403 when web.enable-lifecycle=false and silently misleads the next operator.",
+    "- Background jobs: process_manage is deferred, so never call it by bare name. Poll with "
+    "tool_call {name: \"process_manage\", arguments: {action: \"poll\", session_id: \"<one id>\"}} "
+    "(or action \"wait\"). Never stand in a foreground sleep loop for it.",
 )
 LANE_HYGIENE_TOKEN = LANE_HYGIENE_LINES[0]   # the gate token tests grep for
 

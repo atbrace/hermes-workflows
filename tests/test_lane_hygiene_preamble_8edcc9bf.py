@@ -168,6 +168,20 @@ def main():
         check("the reload law never enters a record file", "/-/reload" not in records_text)
         check("the exit is named: scripts/lane_recover.py", "scripts/lane_recover.py" in pb)
         check("turn-budget line: commit BEFORE the cap", "BEFORE the cap" in pb)
+        # ---- sys-4y98wj: the deferred process_manage invocation form ----
+        check("the process_manage law is in the block: exactly one line mentions it",
+              sum("process_manage" in ln for ln in wf.LANE_HYGIENE_LINES) == 1)
+        pm_line = next(ln for ln in wf.LANE_HYGIENE_LINES if "process_manage" in ln)
+        check("the process_manage line commands the tool_call wrapper with action poll",
+              "tool_call" in pm_line and '"process_manage"' in pm_line
+              and "poll" in pm_line and "session_id" in pm_line,
+              pm_line)
+        check("the process_manage line bans the foreground sleep loop",
+              "sleep" in pm_line and "Never stand in a foreground sleep loop" in pm_line,
+              pm_line)
+        check("the process_manage law rides the build prompt", pm_line in pb)
+        check("the process_manage law never enters a record file",
+              "process_manage" not in records_text)
 
         # ---- def-hash neutrality: no leak into any record ----
         hits = leaks(run)
