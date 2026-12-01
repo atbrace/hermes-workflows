@@ -458,6 +458,50 @@ if _FAKE_MODE == "budget_lane":
             print("partial answer before the cap")
             sys.exit(2)
         time.sleep(_tick)
+if _FAKE_MODE == "cap_then_brief":   # sys-wi6asn: a capped generation hands off a resume brief
+    # FIRST spawn: write the brief into its own cwd (= <run>/work/<node>, A4),
+    # leave a state.db sessions row with tool_calls > 0 (the #5 positive-progress
+    # evidence the bounded re-drive gate reads — same join, same shape as
+    # budget_lane's _bc_row), then die at the cap with the typed stamp. The
+    # re-drive answers from what it can SEE in its own prompt: the runner must
+    # have baked the brief. FAKE_NO_BRIEF=1 skips the write (byte-identical
+    # twin); FAKE_BRIEF_PAD=<n> appends n filler chars (size-cap leg).
+    import sqlite3 as _sql_rb
+    _rb_dir = os.environ.get("FAKE_ATTEMPT_DIR", "")
+    _rb_n = 0
+    if _rb_dir:
+        os.makedirs(_rb_dir, exist_ok=True)
+        _rb_p = os.path.join(_rb_dir, "attempts")
+        try:
+            _rb_n = int(open(_rb_p).read().strip() or 0)
+        except Exception:
+            _rb_n = 0
+        open(_rb_p, "w").write(str(_rb_n + 1))
+    if _rb_n == 0:
+        if not os.environ.get("FAKE_NO_BRIEF"):
+            with open("resume_brief.md", "w") as f:
+                f.write("RESUME-BRIEF-BODY: discovery done; files: wf.py; next: implement the bake\n"
+                        + "X" * int(os.environ.get("FAKE_BRIEF_PAD") or 0))
+        _rb_t = args[args.index("--continue") + 1] if "--continue" in args else "rb-x"
+        _rb_c = _sql_rb.connect(os.path.join(_FAKE_HOME, "state.db"))
+        _rb_c.execute("create table if not exists sessions (id text primary key, title text, model text, billing_provider text, input_tokens int, output_tokens int, "
+                      "cache_read_tokens int, reasoning_tokens int, api_call_count int, tool_call_count int, estimated_cost_usd real, "
+                      "last_activity_at real, last_activity_description text, ended_at real, started_at real)")
+        _rb_now = time.time()
+        _rb_c.execute("insert or replace into sessions values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                      ("f-" + _rb_t, _rb_t, "fake", "fake-provider", 0, 0, 0, 0, 61, 61, 0.0, _rb_now, "", _rb_now, _rb_now))
+        _rb_c.commit(); _rb_c.close()
+        _rb_rp = os.environ.get("HERMES_QUIET_TURN_REPORT_FILE")
+        if _rb_rp:
+            with open(_rb_rp, "w") as f:
+                json.dump({"pid": os.getpid(), "exit_code": 2, "error": "budget",
+                           "reply": "partial answer before the cap",
+                           "turn_exit_reason": "max_iterations_reached(61/60)"}, f)
+        print("partial answer before the cap")
+        sys.exit(2)
+    print("```json\n" + json.dumps({"result": "resumed-from-brief" if "RESUME-BRIEF-BODY" in q
+                                    else "respawn-without-brief"}) + "\n```")
+    sys.exit(0)
 if _FAKE_MODE == "toolcall_text_541" and "TOOLCALL541" in q:
     # est-2ek.1.541: the agent child whose FINAL REPLY is serialized tool-call markup
     # ('<invoke name=...>'-shape rendered as text, turn_exit_reason unknown, exit 1).
