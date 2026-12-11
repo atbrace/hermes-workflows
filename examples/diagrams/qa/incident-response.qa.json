@@ -1,20 +1,20 @@
 {
-  "browser": "cloud-chromium via CDP Page.captureScreenshot (captureBeyondViewport); authoring box has no local chromium \u2014 recorded honestly as cloud, not local",
+  "browser": "local chromium (snap) headless --screenshot at 1512px width; viewer chrome (.toolbar, .diagram-nav) hidden by injected style before capture; vision-QA lap per png (clip, legibility, counts vs legend)",
   "chrome_free": true,
   "clipped": false,
-  "expected_nodes": 12,
+  "expected_nodes": 13,
   "legible": true,
   "measured": {
-    "chrome_buttons_killed": 4,
+    "chrome_buttons_killed": 0,
     "svg_geometry_onscreen": true,
     "viewport": [
       1512,
-      2321
+      2701
     ],
     "visible_chrome_buttons_after_kill": 0
   },
-  "note": "sublabel mid-word cuts are the generator's fit law (phrase()/fit_label budget at width 104) \u2014 deterministic by design, not raster variance",
-  "png_sha256_16": "67a2d81174071f72",
+  "note": "generator-era note retained: sublabel mid-word cuts are the generator fit law (phrase()/fit_label budget) \u2014 deterministic by design, not raster variance; 2026-12-01 lap re-shot at archify 3.0.1 after the graph gained the recovery-parked arm",
+  "png_sha256_16": "449dc17ed1b3142f",
   "renderer": "archify 3.0.1 (MIT) \u2014 vendored renderer for the diagram shoot loop; provenance: https://github.com/tt-a1i/archify skill-release.json @3.0.1; renderers/schemas/assets copied verbatim.",
-  "shot_date": "2026-10-06"
+  "shot_date": "2026-12-01"
 }
