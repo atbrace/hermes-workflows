@@ -12,7 +12,7 @@
     {
       "dot": "rose",
       "items": [
-        "12 nodes across 4 gates, 2 branches \u2014 adapt the run_context seeds and sweep-adapter to your stack",
+        "13 nodes across 5 gates, 3 branches \u2014 adapt the run_context seeds and sweep-adapter to your stack",
         "Validates but is not smoke-run: real lanes need your stack",
         "Derived from this example's bytes by scripts/graph_diagram.py"
       ],
@@ -70,8 +70,20 @@
       "variant": "default"
     },
     {
+      "from": "mitigate",
+      "id": "mitigate-recovery-parked",
+      "to": "recovery-parked",
+      "variant": "security"
+    },
+    {
       "from": "recovery-probe",
       "id": "recovery-probe-resiliency",
+      "to": "resiliency",
+      "variant": "default"
+    },
+    {
+      "from": "recovery-parked",
+      "id": "recovery-parked-resiliency",
       "to": "resiliency",
       "variant": "default"
     },
@@ -196,13 +208,24 @@
     },
     {
       "col": 5,
+      "id": "recovery-parked",
+      "label": "Recovery Park\u2026",
+      "lane": "gates",
+      "sublabel": "usr bin python3",
+      "tag": "branch",
+      "type": "security",
+      "width": 104
+    },
+    {
+      "col": 5,
       "id": "recovery-probe",
       "label": "Recovery Probe",
       "lane": "gates",
       "sublabel": "usr bin python3",
       "tag": "machine hold",
       "type": "security",
-      "width": 104
+      "width": 104,
+      "yOffset": 92
     },
     {
       "col": 5,
